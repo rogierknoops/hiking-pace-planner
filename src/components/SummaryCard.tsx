@@ -3,7 +3,6 @@ import { formatDuration, parseTime } from '../utils/calculations';
 
 interface SummaryCardProps {
   summary: RouteSummary;
-  onActualFinishChange: (time: string) => void;
   plannedDuration: number; // in minutes
   actualDuration?: number; // in minutes, calculated from segments
 }
@@ -18,7 +17,6 @@ const formatDisplayTime = (time?: string) => {
 
 export default function SummaryCard({ 
   summary, 
-  onActualFinishChange,
   plannedDuration,
   actualDuration 
 }: SummaryCardProps) {
@@ -98,13 +96,9 @@ export default function SummaryCard({
                   </span>
                 </div>
                 <div className="bg-hiking-gray px-2 py-1 rounded h-[27px] flex items-center">
-                  <input
-                    type="time"
-                    value={summary.actualFinish || ''}
-                    onChange={(e) => onActualFinishChange(e.target.value)}
-                    className="bg-transparent w-full font-mono text-base outline-none p-0"
-                    placeholder="--"
-                  />
+                  <span className="font-mono text-base">
+                    {summary.actualFinish ? formatDisplayTime(summary.actualFinish) : '--'}
+                  </span>
                 </div>
               </div>
             </div>

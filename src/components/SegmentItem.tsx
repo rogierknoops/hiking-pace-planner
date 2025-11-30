@@ -41,7 +41,9 @@ export default function SegmentItem({ segment, index, onChange, onRemove }: Segm
         <label className="text-xs font-medium">Distance (km)</label>
         <div className="bg-hiking-gray border border-black rounded p-2 w-full">
             <input 
-                type="number" step="0.1"
+                type="number"
+                step="0.1"
+                min="0"
                 value={segment.distance}
                 onChange={(e) => handleChange('distance', parseFloat(e.target.value) || 0)}
                 className="bg-transparent w-full font-mono text-base outline-none"
@@ -53,7 +55,9 @@ export default function SegmentItem({ segment, index, onChange, onRemove }: Segm
         <label className="text-xs font-medium">Ascent (m)</label>
         <div className="bg-hiking-gray border border-black rounded p-2 w-full">
             <input 
-                type="number" step="10"
+                type="number"
+                step="1"
+                min="0"
                 value={segment.ascent}
                 onChange={(e) => handleChange('ascent', parseFloat(e.target.value) || 0)}
                 className="bg-transparent w-full font-mono text-base outline-none"
@@ -65,7 +69,9 @@ export default function SegmentItem({ segment, index, onChange, onRemove }: Segm
         <label className="text-xs font-medium">Descent (m)</label>
         <div className="bg-hiking-gray border border-black rounded p-2 w-full">
             <input 
-                type="number" step="10"
+                type="number"
+                step="1"
+                min="0"
                 value={segment.descent}
                 onChange={(e) => handleChange('descent', parseFloat(e.target.value) || 0)}
                 className="bg-transparent w-full font-mono text-base outline-none"

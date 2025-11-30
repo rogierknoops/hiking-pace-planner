@@ -25,8 +25,6 @@ export default function App() {
     }
   ]);
 
-  const [actualFinish, setActualFinish] = useState<string>('21:45');
-
   // Calculations
   const { totalDistance, totalAscent, totalDescent, totalDuration } = useMemo(() => {
     let dist = 0;
@@ -57,15 +55,9 @@ export default function App() {
   const plannedFinishMinutes = departureMinutes + totalDuration;
   const plannedFinish = formatTime(plannedFinishMinutes);
   
-  // Calculate actual duration from actualFinish or segments
-  const actualDuration = useMemo(() => {
-    if (actualFinish) {
-      // If actual finish is set, calculate duration from departure
-      const actualFinishMinutes = parseTime(actualFinish);
-      return actualFinishMinutes - departureMinutes;
-    }
-    
-    // Otherwise, find the last segment with an actualTime
+  // Calculate actualFinish and actualDuration from last segment with actualTime
+  const { actualFinish, actualDuration } = useMemo(() => {
+    // Find the last segment with an actualTime
     let lastActualTime: string | undefined;
     for (let i = segments.length - 1; i >= 0; i--) {
       if (segments[i].actualTime) {
@@ -74,25 +66,29 @@ export default function App() {
       }
     }
     
-    if (!lastActualTime) return undefined;
+    if (!lastActualTime) {
+      return { actualFinish: undefined, actualDuration: undefined };
+    }
     
     const actualMinutes = parseTime(lastActualTime);
-    // Actual duration = time from departure to last logged actual time
-    return actualMinutes - departureMinutes;
-  }, [segments, departureMinutes, actualFinish]);
+    const actualDuration = actualMinutes - departureMinutes;
+    
+    return {
+      actualFinish: lastActualTime,
+      actualDuration
+    };
+  }, [segments, departureMinutes]);
   
-  const actualFinishMinutes = parseTime(actualFinish);
   // Calculate margin if actual finish is set
-  // If the day wraps around (e.g. planned 23:00, actual 01:00), simple subtraction might fail.
-  // But simple subtraction is standard for MVP. 
-  // We handle day wrap in display logic slightly by using modulo 24h for display, but here we operate on absolute minutes from start of day 0? 
-  // If actual < planned (e.g. 01:00 < 23:00), it might mean next day. 
-  // Let's assume same day for simplicity unless difference is huge negative.
-  let margin = actualFinish ? actualFinishMinutes - plannedFinishMinutes : 0;
-  
-  // Simple heuristic for day wrap: if margin is < -12 hours, assume it's next day (+24h)
-  if (margin < -720) margin += 1440;
-  // If margin is > 12 hours, maybe it was previous day? Unlikely for hiking finish.
+  let margin = 0;
+  if (actualFinish && plannedFinish) {
+    const actualFinishMinutes = parseTime(actualFinish);
+    const plannedFinishMinutes = parseTime(plannedFinish);
+    margin = actualFinishMinutes - plannedFinishMinutes;
+    
+    // Simple heuristic for day wrap: if margin is < -12 hours, assume it's next day (+24h)
+    if (margin < -720) margin += 1440;
+  }
 
   return (
     <div className="min-h-screen bg-white flex justify-center p-4 md:p-8 font-sans">
@@ -106,10 +102,9 @@ export default function App() {
                 totalAscent,
                 totalDescent,
                 plannedFinish,
-                actualFinish,
+                actualFinish: actualFinish || '',
                 margin
             }}
-            onActualFinishChange={setActualFinish}
             plannedDuration={totalDuration}
             actualDuration={actualDuration}
         />

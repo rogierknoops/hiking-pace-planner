@@ -14,6 +14,9 @@ export default {
         'hiking-red-light': '#fdb2b2',
         'hiking-red-border': '#ff4149',
         'hiking-gray': '#f3f3f3',
+      },
+      fontSize: {
+        base: '0.9rem',
       }
     },
   },
